@@ -22,7 +22,7 @@ export default [
       setting: 'huseyinfiliz-stickiest.stickiest_icon',
       label: app.translator.trans('huseyinfiliz-stickiest.admin.settings.stickiest_icon_label'),
       help: app.translator.trans('huseyinfiliz-stickiest.admin.settings.stickiest_icon_help'),
-      type: 'text',
+      type: 'icon',
       placeholder: 'fas fa-star',
     }))
     .permission(
