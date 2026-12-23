@@ -2,8 +2,10 @@ import app from 'flarum/forum/app';
 import { extend } from 'flarum/common/extend';
 import Discussion from 'flarum/common/models/Discussion';
 import Badge from 'flarum/common/components/Badge';
+import IndexPage from 'flarum/forum/components/IndexPage';
 import ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
+import isTagStickyForTag from '../utils/isTagStickyForTag';
 
 export default function extendDiscussionBadges() {
   extend(Discussion.prototype, 'badges', function (badges: ItemList<Mithril.Children>) {
@@ -22,8 +24,10 @@ export default function extendDiscussionBadges() {
       );
     }
 
-    // Tag Sticky badge (only if not super sticky)
-    if (this.isTagSticky() && !this.isStickiest()) {
+    const currentTag = app.current.matches(IndexPage) ? app.currentTag?.() : undefined;
+
+    // Tag Sticky badge (only if not super sticky and pinned for the current tag when viewing one)
+    if (isTagStickyForTag(this, currentTag ? Number(currentTag.id()) : null)) {
       badges.add(
         'tagSticky',
         Badge.component({

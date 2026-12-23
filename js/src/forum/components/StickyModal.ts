@@ -3,7 +3,11 @@ import FormModal, { IFormModalAttrs } from 'flarum/common/components/FormModal';
 import Button from 'flarum/common/components/Button';
 import Switch from 'flarum/common/components/Switch';
 import Stream from 'flarum/common/utils/Stream';
+import DiscussionPage from 'flarum/forum/components/DiscussionPage';
 import type Discussion from 'flarum/common/models/Discussion';
+import type Tag from 'ext:flarum/tags/common/models/Tag';
+import tagLabel from 'ext:flarum/tags/common/helpers/tagLabel';
+import sortTags from 'ext:flarum/tags/common/utils/sortTags';
 import type Mithril from 'mithril';
 import stickyAttributes from '../utils/stickyAttributes';
 
@@ -27,8 +31,17 @@ export default class StickyModal extends FormModal<StickyModalAttrs> {
     this.isStickiest = Stream(discussion.isStickiest() || false);
     this.isTagSticky = Stream(discussion.isTagSticky() || false);
 
-    const stickyTagIds = discussion.attribute<number[]>('stickyTagIds') || [];
+    const discussionTags = this.discussionTags(discussion);
+    const discussionTagIds = new Set(discussionTags.map((tag) => Number(tag.id())));
+    const stickyTagIds = (discussion.attribute<number[]>('stickyTagIds') || []).map(Number).filter((id) => discussionTagIds.has(id));
     this.selectedTagIds = Stream(stickyTagIds);
+  }
+
+  protected discussionTags(discussion: Discussion): Tag[] {
+    const rawTags = discussion.tags?.() || [];
+    const tags = rawTags.filter((tag): tag is Tag => Boolean(tag));
+
+    return sortTags(tags);
   }
 
   className(): string {
@@ -44,7 +57,8 @@ export default class StickyModal extends FormModal<StickyModalAttrs> {
 
   content(): Mithril.Children {
     const discussion = this.attrs.discussion;
-    const discussionTags: any[] = (discussion as any).tags?.() || [];
+    const discussionTags = this.discussionTags(discussion);
+    const discussionTagIds = new Set(discussionTags.map((tag) => Number(tag.id())));
 
     // Only expose controls the actor can use.
     const hasStickyExtension = typeof discussion.canSticky === 'function';
@@ -120,28 +134,37 @@ export default class StickyModal extends FormModal<StickyModalAttrs> {
 
     // Tag selection
     if (discussion.canTagSticky() && this.isTagSticky() && discussionTags.length > 0) {
-      const tagCheckboxes = discussionTags.map((tag: any) => {
+      const tagCheckboxes = discussionTags.map((tag) => {
         const tagId = Number(tag.id());
-        return m('label.checkbox', {}, [
-          m('input[type=checkbox]', {
-            checked: this.selectedTagIds().includes(tagId),
-            onchange: (e: Event) => {
-              const target = e.target as HTMLInputElement;
-              let ids = [...this.selectedTagIds()];
+        const parent = tag.parent();
+        const isChildUnderPresentParent = tag.isChild() && Boolean(parent && discussionTagIds.has(Number(parent.id())));
 
-              if (target.checked) {
-                if (!ids.includes(tagId)) {
-                  ids.push(tagId);
+        return m(
+          'label.checkbox',
+          {
+            className: isChildUnderPresentParent ? 'StickyModal-tag--child' : undefined,
+          },
+          [
+            m('input[type=checkbox]', {
+              checked: this.selectedTagIds().includes(tagId),
+              onchange: (e: Event) => {
+                const target = e.target as HTMLInputElement;
+                let ids = [...this.selectedTagIds()];
+
+                if (target.checked) {
+                  if (!ids.includes(tagId)) {
+                    ids.push(tagId);
+                  }
+                } else {
+                  ids = ids.filter((id: number) => id !== tagId);
                 }
-              } else {
-                ids = ids.filter((id: number) => id !== tagId);
-              }
 
-              this.selectedTagIds(ids);
-            },
-          }),
-          m('span.TagLabel', { style: { backgroundColor: tag.color() || '#888' } }, tag.name()),
-        ]);
+                this.selectedTagIds(ids);
+              },
+            }),
+            tagLabel(tag),
+          ]
+        );
       });
 
       items.push(
@@ -190,7 +213,15 @@ export default class StickyModal extends FormModal<StickyModalAttrs> {
       .save(data, { errorHandler: this.onerror.bind(this) })
       .then(() => {
         this.hide();
-        m.redraw();
+
+        if (app.current.matches(DiscussionPage)) {
+          app.current
+            .get('stream')
+            ?.update()
+            .then(() => m.redraw());
+        } else {
+          m.redraw();
+        }
       })
       .catch(() => {
         this.loading = false;

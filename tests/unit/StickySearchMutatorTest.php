@@ -82,7 +82,7 @@ class StickySearchMutatorTest extends TestCase
             $state = $this->state(tag: true);
             ($this->mutator())($state, $this->criteria(['tag' => $slug]));
             $this->assertStringContainsString('left join "discussion_sticky_tag"', $state->getQuery()->toSql());
-            $this->assertSame([5], $state->getQuery()->getBindings());
+            $this->assertSame([5, true], $state->getQuery()->getBindings());
             $this->assertEmpty($state->getQuery()->getQuery()->wheres);
         }
     }

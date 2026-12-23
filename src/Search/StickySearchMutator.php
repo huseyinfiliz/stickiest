@@ -58,7 +58,8 @@ class StickySearchMutator
                 $tagId = $tag->id;
                 $query->leftJoin('discussion_sticky_tag', function ($join) use ($tagId) {
                     $join->on('discussions.id', '=', 'discussion_sticky_tag.discussion_id')
-                         ->where('discussion_sticky_tag.tag_id', '=', $tagId);
+                        ->where('discussion_sticky_tag.tag_id', '=', $tagId)
+                        ->where('discussions.is_tag_sticky', '=', true);
                 });
 
                 $orders = $baseQuery->orders ?? [];

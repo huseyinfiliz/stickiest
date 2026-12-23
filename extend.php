@@ -16,6 +16,7 @@ use Flarum\Discussion\Discussion;
 use Flarum\Discussion\Search\DiscussionSearcher;
 use Flarum\Extend;
 use Flarum\Search\Database\DatabaseSearchDriver;
+use Flarum\Tags\Event\DiscussionWasTagged;
 use Flarum\Tags\Tag;
 use HuseyinFiliz\Stickiest\Access\DiscussionPolicy;
 use HuseyinFiliz\Stickiest\Event\DiscussionTagStickyStateChanged;
@@ -24,6 +25,7 @@ use HuseyinFiliz\Stickiest\Event\DiscussionWasUnstickiest;
 use HuseyinFiliz\Stickiest\Listener\CreatePostWhenStickiest;
 use HuseyinFiliz\Stickiest\Listener\CreatePostWhenUnstickiest;
 use HuseyinFiliz\Stickiest\Listener\SaveStickyState;
+use HuseyinFiliz\Stickiest\Listener\SyncStickyTagsWhenDiscussionTagged;
 use HuseyinFiliz\Stickiest\Post\DiscussionStickiestPost;
 use HuseyinFiliz\Stickiest\Search\StickyFilter;
 use HuseyinFiliz\Stickiest\Search\StickySearchMutator;
@@ -62,7 +64,8 @@ return [
     (new Extend\Event())
         ->listen(\Flarum\Discussion\Event\Saving::class, SaveStickyState::class)
         ->listen(DiscussionWasStickiest::class, CreatePostWhenStickiest::class)
-        ->listen(DiscussionWasUnstickiest::class, CreatePostWhenUnstickiest::class),
+        ->listen(DiscussionWasUnstickiest::class, CreatePostWhenUnstickiest::class)
+        ->listen(DiscussionWasTagged::class, SyncStickyTagsWhenDiscussionTagged::class),
 
     // Keep super stickies above tag and regular stickies, and allow filtering by super sticky status.
     (new Extend\SearchDriver(DatabaseSearchDriver::class))
