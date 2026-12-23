@@ -6,6 +6,8 @@ use Flarum\Api\Resource\DiscussionResource;
 use Flarum\Extension\ExtensionManager;
 use Flarum\Http\SlugManager;
 use Flarum\Search\Database\DatabaseSearchState;
+use Flarum\Search\Filter\RefineFilterInterface;
+use Flarum\Search\Filter\WindowFilterInterface;
 use Flarum\Search\SearchCriteria;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\Tags\Search\Filter\TagFilter;
@@ -30,17 +32,16 @@ class StickySearchMutator
         }
 
         // Refine filters preserve the current list; window filters still need activity order.
-        // Resolve optional marker interfaces by name to remain compatible with Flarum 2.0.
         $activeFilters = array_values(array_filter(
             $state->getActiveFilters(),
-            fn ($filter) => ! is_a($filter, 'Flarum\Search\Filter\RefineFilterInterface')
-                || is_a($filter, 'Flarum\Search\Filter\WindowFilterInterface')
+            fn ($filter) => ! $filter instanceof RefineFilterInterface
+                || $filter instanceof WindowFilterInterface
         ));
         $isTagPage = count($activeFilters) === 1 && $activeFilters[0] instanceof TagFilter;
         $tag = $isTagPage ? $this->resolveTag($state, $criteria) : null;
 
         foreach ($activeFilters as $filter) {
-            if (is_a($filter, 'Flarum\Search\Filter\WindowFilterInterface')) {
+            if ($filter instanceof WindowFilterInterface) {
                 return;
             }
         }

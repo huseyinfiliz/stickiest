@@ -24,7 +24,7 @@ This extension allows you to stick, super-stick, or tag-stick discussions to the
 
 ## Requirements
 
-- Flarum 2.0+
+- Flarum 2.1+
 - PHP 8.3+
 - [flarum/tags](https://github.com/flarum/tags) extension
 

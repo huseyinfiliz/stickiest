@@ -152,4 +152,42 @@ class StickyOrderTest extends TestCase
         $this->assertContains('3', $ids, 'Super sticky must always appear');
         $this->assertEquals(3, (int) $ids[0], 'Super sticky must be first');
     }
+
+    /** @test */
+    public function test_stickiest_filter_returns_only_super_sticky_discussions(): void
+    {
+        $response = $this->send(
+            $this->request('GET', '/api/discussions')->withQueryParams([
+                'filter' => ['stickiest' => '1'],
+            ])
+        );
+
+        $this->assertEquals(200, $response->getStatusCode());
+
+        $body = json_decode($response->getBody()->getContents(), true);
+        $ids = array_column($body['data'], 'id');
+
+        $this->assertSame(['3'], $ids);
+    }
+
+    /** @test */
+    public function test_negated_stickiest_filter_excludes_super_sticky_discussions(): void
+    {
+        $this->setting('huseyinfiliz-stickiest.show_tag_sticky_in_all', '1');
+
+        $response = $this->send(
+            $this->request('GET', '/api/discussions')->withQueryParams([
+                'filter' => ['-stickiest' => '1'],
+            ])
+        );
+
+        $this->assertEquals(200, $response->getStatusCode());
+
+        $body = json_decode($response->getBody()->getContents(), true);
+        $ids = array_column($body['data'], 'id');
+
+        $this->assertNotContains('3', $ids);
+        $this->assertContains('1', $ids);
+        $this->assertContains('2', $ids);
+    }
 }
