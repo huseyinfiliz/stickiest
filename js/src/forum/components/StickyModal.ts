@@ -175,6 +175,7 @@ export default class StickyModal extends FormModal<StickyModalAttrs> {
   onsubmit(e: SubmitEvent): void {
     e.preventDefault();
 
+    this.alertAttrs = null;
     this.loading = true;
 
     const discussion = this.attrs.discussion;
@@ -186,7 +187,7 @@ export default class StickyModal extends FormModal<StickyModalAttrs> {
     });
 
     this.attrs.discussion
-      .save(data)
+      .save(data, { errorHandler: this.onerror.bind(this) })
       .then(() => {
         this.hide();
         m.redraw();

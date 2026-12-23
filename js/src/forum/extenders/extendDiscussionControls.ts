@@ -9,15 +9,15 @@ import StickyModal from '../components/StickyModal';
 
 export default function extendDiscussionControls() {
   extend(DiscussionControls, 'moderationControls', function (items: ItemList<Mithril.Children>, discussion: Discussion) {
-    // Flarum sticky butonunu her zaman kaldır (bizimki onu kapsıyor)
+    // Always remove Flarum's sticky button since our modal replaces it.
     if (items.has('sticky')) {
       items.remove('sticky');
     }
 
-    // canSticky flarum/sticky'den geliyor, yoksa undefined
+    // canSticky is provided by flarum/sticky when enabled.
     const canSticky = typeof discussion.canSticky === 'function' ? discussion.canSticky() : false;
 
-    // Bizim sticky butonumuzu ekle
+    // Add our combined sticky modal button.
     if (canSticky || discussion.canStickiest() || discussion.canTagSticky()) {
       items.add(
         'stickiest',

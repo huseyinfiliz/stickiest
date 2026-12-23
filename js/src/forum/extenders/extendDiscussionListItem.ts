@@ -7,10 +7,10 @@ export default function extendDiscussionListItem() {
   extend(DiscussionListItem.prototype, 'elementAttrs', function (attrs) {
     const discussion = this.attrs.discussion;
 
-    // isSticky flarum/sticky'den geliyor, yoksa false kabul et
+    // isSticky is provided by flarum/sticky when enabled.
     const isSticky = typeof discussion.isSticky === 'function' ? discussion.isSticky() : false;
 
-    // Admin ayarından highlight açık mı?
+    // Check whether sticky highlighting is enabled in admin settings.
     const showHighlight = app.forum.attribute<boolean>('huseyinfiliz-stickiest.show_sticky_highlight') !== false;
 
     if (showHighlight) {

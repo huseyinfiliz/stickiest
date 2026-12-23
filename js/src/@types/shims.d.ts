@@ -4,10 +4,11 @@ declare module 'flarum/common/models/Discussion' {
   export default interface Discussion {
     isStickiest(): boolean;
     isTagSticky(): boolean;
+    stickyTagIds(): number[];
     canStickiest(): boolean;
     canTagSticky(): boolean;
     stickyTags(): Tag[];
-    // flarum/sticky'den gelen opsiyonel metodlar
+    // Optional methods provided by flarum/sticky
     isSticky?(): boolean;
     canSticky?(): boolean;
   }
