@@ -5,7 +5,6 @@ import Button from 'flarum/common/components/Button';
 import ItemList from 'flarum/common/utils/ItemList';
 import Discussion from 'flarum/common/models/Discussion';
 import type Mithril from 'mithril';
-import StickyModal from '../components/StickyModal';
 
 export default function extendDiscussionControls() {
   extend(DiscussionControls, 'moderationControls', function (items: ItemList<Mithril.Children>, discussion: Discussion) {
@@ -24,7 +23,7 @@ export default function extendDiscussionControls() {
         Button.component(
           {
             icon: 'fas fa-thumbtack',
-            onclick: () => app.modal.show(StickyModal as any, { discussion }),
+            onclick: () => app.modal.show(() => import('../components/StickyModal'), { discussion }),
           },
           app.translator.trans('huseyinfiliz-stickiest.forum.discussion_controls.sticky_button')
         ),
